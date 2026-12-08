@@ -2,11 +2,10 @@
 
 // 板级顶层：把 qcm_top 接到凌智 EP4CE10E22C8 核心板 + AD/DA 模块上。
 //
-// 与仿真顶层的差别只有两处：
+// 与仿真顶层的差别只有三处：
 //   1. 板上复位键 NRST_F 低有效，这里取反；
-//   2. 板上 AD9226 是 12 位 offset-binary，设计内部要二进制补码。
-//
-// 观测口（dds_freq / i_component / ...）在板级不引出，悬空即可。
+//   2. 板上 AD9280 是 8 位 offset-binary，设计内部要 12 位补码，左对齐补 4 个 0；
+//   3. 观测口（dds_freq / i_component / ...）在板级不引出，悬空即可。
 module board_top #(
     parameter int CLK_HZ = 50_000_000,
     parameter int BAUD   = 1_000_000
@@ -19,8 +18,8 @@ module board_top #(
     input  wire [11:0] adc_in12, // AD9226 D11..D0（offset binary）
     output wire [7:0] dac_out,  // AD9708 D7..D0
 
-    output wire       clk_adc,  // PIN_143  送给 AD 的采样时钟
-    output wire       clk_dac,  // PIN_72   送给 DA 的更新时钟
+    output wire       clk_adc,  // PIN_99  送给 AD 的采样时钟
+    output wire       clk_dac,  // PIN_72  送给 DA 的更新时钟
     output wire [2:0] led       // 三色 LED：{R,G,B}
 );
 

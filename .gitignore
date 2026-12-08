@@ -1,0 +1,8 @@
+# Quartus 构建产物
+db/
+incremental_db/
+output_files/
+*.qws
+*.rpt
+*.summary
+*.log

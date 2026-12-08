@@ -3,8 +3,7 @@
 #
 # 引脚来源：
 #   CLK1 / NRST_F / USART1 / LED  —— 《EP4CE10E22 开发指南 V1.0》表 1.3.2.1
-#   ADC / DAC / 转换时钟          —— 《EP4CE10E22 开发指南》图 19.6.2.1 +
-#                                    原 pll_frequency_sweeper.qsf
+#   ADC / DAC / 转换时钟          —— 原 pll_frequency_sweeper.qsf（AD/DA 模块）
 
 package require ::quartus::project
 
