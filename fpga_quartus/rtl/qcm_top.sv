@@ -24,6 +24,7 @@ module qcm_top #(
     parameter int DISS_CYCLES = 200
 ) (
     input  wire               clk,
+    input  wire               ce,      // 采样使能：每 clk/ce 放行一次模拟侧链节
     input  wire               reset,
 
     // 串口
@@ -140,7 +141,7 @@ module qcm_top #(
     frequency_sweeper #(
         .DISSIPATION_MEASUREMENT_CYCLES(DISS_CYCLES)
     ) u_sweeper (
-        .clk(clk), .reset(core_reset),
+        .clk(clk), .ce(ce), .reset(core_reset),
         .fifo_data(held_instr), .fifo_empty(pending), .fifo_rd_en(fifo_rd_en),
         .dds_freq(dds_freq), .sweep_start(), .sweep_done(sweep_done),
         .frequency_update(frequency_update),
@@ -151,7 +152,7 @@ module qcm_top #(
     );
 
     dds_sine_generator u_dds (
-        .clk(clk), .reset(reset),
+        .clk(clk), .ce(ce), .reset(reset),
         .freq_tuning_word(dds_freq),
         .dac_data(dac_out), .q_dac_data(q_dac_out),
         .ref_i_out(ref_i), .ref_q_out(ref_q),
@@ -161,7 +162,7 @@ module qcm_top #(
 
 
     phase_detector u_pd (
-        .clk(clk), .reset(reset),
+        .clk(clk), .ce(ce), .reset(reset),
         .trigger(frequency_update),
         .signal(adc_in), .ref_sig(ref_i), .ref_sig_q(ref_q),
         .q_component(q_component), .i_component(i_component), .data_valid(data_valid)

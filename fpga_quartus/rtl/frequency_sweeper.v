@@ -1,7 +1,8 @@
 module frequency_sweeper #(
    parameter DISSIPATION_MEASUREMENT_CYCLES = 16'd200 // Max cycles for dissipation measurement
 )(
-    input wire clk,                // 50 MHz clock
+    input wire clk,                // 逻辑主时钟（100 MHz）
+    input wire ce,                 // 采样使能：驻留窗按"采样点"计数，不是按 clk 计数
     input wire reset,              // Active-high reset
     // FIFO Interface
     input wire [87:0] fifo_data,   // Instruction from FIFO (expanded to 88 bits)
@@ -152,7 +153,7 @@ module frequency_sweeper #(
                 SWEEP: begin
                     sweep_start <= 0;
                     if (cycle_counter < cycles_per_step) begin
-                        cycle_counter <= cycle_counter + 1;
+                        if (ce) cycle_counter <= cycle_counter + 1;
 									frequency_update <= 0; // No new frequency update during sweep
                     end else begin
                         cycle_counter <= 0;
@@ -174,7 +175,7 @@ module frequency_sweeper #(
                 // 累加会把积分器的漂移变成二次项，环路自己就跑飞了。
                 PLL_LOCK: begin
                     if (cycle_counter < cycles_per_step) begin
-                        cycle_counter <= cycle_counter + 1;
+                        if (ce) cycle_counter <= cycle_counter + 1;
                         frequency_update <= 0;
                     end else begin
                         cycle_counter <= 0;
@@ -198,7 +199,7 @@ module frequency_sweeper #(
                     Dissipation_Measurement_enable <= 1;
 
                     if (cycle_counter < DISSIPATION_MEASUREMENT_CYCLES) begin
-                        cycle_counter <= cycle_counter + 1;
+                        if (ce) cycle_counter <= cycle_counter + 1;
                     end else begin
                         cycle_counter <= 0;
                         Dissipation_Measurement_enable <= 0; // Reset the flag

@@ -18,10 +18,24 @@ set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name SDC_FILE qcm_board.sdc
 set_global_assignment -name NUM_PARALLEL_PROCESSORS 2
 
+# 物理综合：让 fitter 在布局之后再做一遍组合逻辑重综合/寄存器复制。
+# 插了 PLL 之后 Fmax 从 103.8 掉到 101.6（纯布局扰动，不是逻辑变慢），
+# 打开这两项把余量找回来。注意不要开 REGISTER_RETIMING —— 它会改变流水级数，
+# qcm_top 里那套"7 拍延迟"对不上就全乱了。
+set_global_assignment -name PHYSICAL_SYNTHESIS_COMBO_LOGIC ON
+set_global_assignment -name PHYSICAL_SYNTHESIS_REGISTER_DUPLICATION ON
+
 # ---------------------------------------------------------------- 源文件
 # 全部按 SystemVerilog 解析：几个 .v 里用了 parameter int / $clog2
+#
+# 时钟倍频比不在这里改：改 rtl/board_top.sv 的 CLK_MULT / CLK_DIV
+# （clk_sys = 50MHz * CLK_MULT / CLK_DIV），CLK_HZ 与 SAMPLE_DIV 由它自动推出。
+#   100 MHz(默认): CLK_MULT=20 CLK_DIV=10
+#    75 MHz       : CLK_MULT=15 CLK_DIV=10
+#    50 MHz       : CLK_MULT=10 CLK_DIV=10
 set srcs [list \
     rtl/board_top.sv          \
+    rtl/pll_core.v            \
     rtl/qcm_top.sv            \
     rtl/frequency_sweeper.v   \
     rtl/dds_sine_generator.sv \

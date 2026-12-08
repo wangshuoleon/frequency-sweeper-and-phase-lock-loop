@@ -1,7 +1,8 @@
 `define pi 3.14159265358979323846  // Define of  pi
 
 module dds_sine_generator (
-    input wire clk,               // System clock (e.g., 50 MHz)
+    input wire clk,               // 逻辑主时钟（100 MHz）
+    input wire ce,                // 采样使能（每 2 拍一次 => 50 MHz 更新率）
     input wire reset,             // Active-high reset
     input wire [31:0] freq_tuning_word, // Frequency control (32-bit precision)
     output reg [7:0] dac_data,     // 8-bit output to DAC
@@ -59,7 +60,10 @@ always @(posedge clk or posedge reset) begin
         ref_q_out<=8'h80;
     end else begin
         // Update phase accumulator (wraps automatically)
-        phase_accumulator <= phase_accumulator + freq_tuning_word;
+        // 只在采样使能拍推进：DDS 的实际更新率仍是 50 MHz，freq_tuning_word 的
+        // 标定口径（fword = f * 2^32 / 50MHz）不变，上位机不用改。
+        // dac_data / ref_* 仍然每拍重锁同一地址的值，8 位 ROM 后不加使能 mux。
+        if (ce) phase_accumulator <= phase_accumulator + freq_tuning_word;
 
         // Use top 8 bits of accumulator for ROM address
         dac_data <= sine_rom[phase_accumulator[31:24]];

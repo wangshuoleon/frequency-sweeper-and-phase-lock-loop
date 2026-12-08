@@ -1,5 +1,6 @@
 module phase_detector (
-    input wire clk,            // 50 MHz clock
+    input wire clk,            // 逻辑主时钟（100 MHz）
+    input wire ce,             // 采样使能：只有这一拍才累加（等价 50 MHz 累加）
     input wire reset,          // Active-high reset
     input wire trigger,        // Rising edge triggers output and reset
     input wire [11:0] signal,  // Input signal to measure, input from 12 bit ADC (50MHz)
@@ -60,9 +61,13 @@ always @(posedge clk or posedge reset) begin
                 data_valid<=0;
                 i_product <= $signed(signal) * $signed(ref_sig);
                 q_product <= $signed(signal) * $signed(ref_sig_q);
-                
-                i_accum <= i_accum + i_product;
-                q_accum <= q_accum + q_product;
+
+                // 累加器只在采样使能拍加：一个积分窗内加的次数 = cycles_per_step，
+                // 和 50 MHz 单时钟版逐次相同（I/Q 的增益标定不用重算）。
+                if (ce) begin
+                    i_accum <= i_accum + i_product;
+                    q_accum <= q_accum + q_product;
+                end
                 
                 if (trigger) begin
                     state <= HOLD;
